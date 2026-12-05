@@ -75,8 +75,24 @@ plugins=(git)
 
 source $ZSH/oh-my-zsh.sh
 
-export ZPLUG_HOME=/opt/homebrew/opt/zplug
-source $ZPLUG_HOME/init.zsh
+if [[ -d /opt/homebrew/opt/zplug ]]; then
+  export ZPLUG_DIR=/opt/homebrew/opt/zplug
+elif [[ -d /usr/local/opt/zplug ]]; then
+  # Fallback for Intel Macs
+  export ZPLUG_DIR=/usr/local/opt/zplug
+elif [[ -d /usr/share/zplug ]]; then
+  # Standard path if installed via 'sudo apt install zplug' on Ubuntu
+  export ZPLUG_DIR=/usr/share/zplug
+else
+  # Standard path if installed via curl script or git clone
+  export ZPLUG_DIR="$HOME/.zplug"
+fi
+
+export ZPLUG_HOME="$HOME/.zplug"
+
+if [[ -f "$ZPLUG_DIR/init.zsh" ]]; then
+  source "$ZPLUG_DIR/init.zsh"
+fi
 
 
 zplug "mafredri/zsh-async", from:github
@@ -85,6 +101,13 @@ zplug "zsh-users/zsh-syntax-highlighting", as:plugin, defer:2
 zplug "zsh-users/zsh-autosuggestions", as:plugin, defer:2
 
 # zstyle ':prompt:pure:prompt' color #c4a28a
+#
+if ! zplug check --verbose; then
+  printf "Install? [y/N]: "
+  if read -q; then
+    echo; zplug install
+  fi
+fi
 
 zplug load
 
