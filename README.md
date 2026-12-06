@@ -35,19 +35,32 @@ sudo add-apt-repository ppa:zhangsongcui3371/fastfetch
 sudo apt update
 sudo apt install fastfetch
 ```
-
-Run the `oh-my-zsh` installer
-```bash
-sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
-```
-
 Install local configuration
 ```
 stow zsh
 chsh -s $(which zsh)
 ```
 
-If setting the shell to zsh fails, you might have to modify ```.profile```.
+Run the `oh-my-zsh` installer
+```bash
+sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+```
+Don't overwrite local install.
+
+If setting the shell to zsh fails, you might have to modify ```.profile```. Append the following to the end of the file.
+```bash
+# Automatically launch Zsh for interactive sessions
+if [ -n "$BASH_VERSION" ] && [ -z "$ZSH_VERSION" ]; then
+    case $- in
+        *i*)
+            if command -v zsh >/dev/null 2>&1; then
+                export SHELL="$(command -v zsh)"
+                exec "$SHELL" -l
+            fi
+            ;;
+    esac
+fi
+```
 
 ### Codex
 Headless remote control.
