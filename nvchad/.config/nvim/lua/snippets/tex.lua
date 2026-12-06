@@ -4,6 +4,7 @@ local s = ls.snippet
 local i = ls.insert_node
 local fmta = require("luasnip.extras.fmt").fmta
 local math = require "snippet_helpers.math"
+local rep = require("luasnip.extras").rep
 
 local outside_math = {
   condition = math.not_in_math,
@@ -11,11 +12,20 @@ local outside_math = {
 }
 
 local snippets = {
+  s({ trig = "bf", name = "textbf", dscr = "Bold text" }, fmta([[\textbf{<>}<>]], { i(1), i(0) }), outside_math),
+  s({ trig = "it", name = "textit", dscr = "Italic text" }, fmta([[\textit{<>}<>]], { i(1), i(0) }), outside_math),
   s(
-    { trig = "mk", name = "inline math", dscr = "LaTeX inline math" },
-    fmta([[$<>$<>]], { i(1), i(0) }),
-    outside_math
+    { trig = "beg", name = "environment", dscr = "LaTeX environment with linked names" },
+    fmta(
+      [[
+        \begin{<>}
+          <>
+        \end{<>}<>
+      ]],
+      { i(1), i(2), rep(1), i(0) }
+    )
   ),
+  s({ trig = "mk", name = "inline math", dscr = "LaTeX inline math" }, fmta([[$<>$<>]], { i(1), i(0) }), outside_math),
   s(
     { trig = "dm", name = "unnumbered equation", dscr = "LaTeX unnumbered equation macro" },
     fmta([[\neqn{<>}<>]], { i(1), i(0) }),

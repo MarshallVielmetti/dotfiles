@@ -8,3 +8,7 @@ require "nvchad.options"
 
 vim.opt.wrap = true
 vim.opt.linebreak = true
+
+-- Recognize Escape promptly while still allowing terminal key sequences.
+vim.opt.ttimeout = true
+vim.opt.ttimeoutlen = 10
