@@ -49,6 +49,70 @@ chsh -s $(which zsh)
 
 If setting the shell to zsh fails, you might have to modify ```.profile```.
 
+### Codex
+Headless remote control.
+
+Run the codex installer
+```bash
+curl -fsSL https://chatgpt.com/codex/install.sh | sh
+```
+
+Verify remote control is available
+```bash
+codex --version
+codex remote-control --help
+```
+
+Authenticate on the server
+```bash
+codex login --device-auth
+```
+
+Start the remote control daemon
+```bash
+codex remote-control start
+```
+and generate a pairing code
+```bash
+codex remote-control pair
+```
+
+Now to make it persistent across reboots, we add a daemon
+```bash
+mkdir -p ~/.config/systemd/user
+
+cat > ~/.config/systemd/user/codex-remote.service <<EOF
+[Unit]
+Description=Codex Remote Control
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=%h
+Environment="PATH=$PATH"
+ExecStart=$(command -v codex) remote-control start
+ExecStop=$(command -v codex) remote-control stop
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=120
+
+[Install]
+WantedBy=default.target
+EOF
+```
+
+now enable persistent services to run stuff for the user when you may be logged out e.g. after restart
+```bash
+sudo loginctl enable-linger "$(whoami)"
+loginctl show-user "$(whoami)" -p Linger
+```
+The second command should output `Linger=yes`
+
+Now enable the daemon
+```bash
+systemctl --user daemon-reload
+systemctl --user enable --now codex-remote.service
+```
 
 ## Stow
 To copy the desired files into the right place, run
